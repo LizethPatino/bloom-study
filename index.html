@@ -271,6 +271,12 @@ textarea.open{min-height:96px;font-family:var(--body);font-size:.95rem}
       <textarea id="all-csv" readonly aria-label="All collected data"></textarea>
       <button class="btn-ghost" id="copy-all" style="margin-top:12px">Copy all data</button>
     </div>
+    <div class="card" style="border-color:var(--accent)">
+      <h2 style="font-size:1rem;margin:0 0 4px">Erase everything on this phone</h2>
+      <p class="muted" style="margin-top:4px">Use this to clear test runs before the study starts, and
+        again at the end once every session is in the spreadsheet. It cannot be undone.</p>
+      <button class="btn-ghost" id="wipe" style="border-color:var(--accent);color:var(--accent)">Erase all sessions</button>
+    </div>
     <button class="btn" id="data-back">Back</button>
   </section>
 
@@ -828,7 +834,39 @@ function loadAll(){
 }
 
 $("#open-data").addEventListener("click", () => { show("data"); loadAll(); });
-$("#data-back").addEventListener("click", () => show("setup"));
+$("#data-back").addEventListener("click", () => { armed = false; resetWipe(); show("setup"); });
+
+/* Erasing is two taps, never one: this button sits on the screen the
+   facilitator opens between sessions, and a stray tap must not destroy
+   data that is not yet in the spreadsheet. */
+let armed = false, armTimer = null;
+function resetWipe(){
+  clearTimeout(armTimer);
+  const b = $("#wipe");
+  b.textContent = "Erase all sessions";
+  b.style.background = "transparent";
+  b.style.color = "var(--accent)";
+}
+$("#wipe").addEventListener("click", () => {
+  const b = $("#wipe");
+  if (!armed){
+    armed = true;
+    b.textContent = "Tap again to erase — this cannot be undone";
+    b.style.background = "var(--accent)";
+    b.style.color = "#fff";
+    armTimer = setTimeout(() => { armed = false; resetWipe(); }, 5000);
+    return;
+  }
+  armed = false;
+  clearTimeout(armTimer);
+  try { localStorage.removeItem(STORE_KEY); localStorage.removeItem(LS_KEY); } catch(e){}
+  resetWipe();
+  $("#resume-card").hidden = true;
+  loadAll();
+  refreshCount();
+  const s = $("#data-status");
+  s.textContent = "Erased. Nothing is stored on this phone.";
+});
 $("#copy-all").addEventListener("click", async () => {
   const ta = $("#all-csv"), btn = $("#copy-all");
   try { await navigator.clipboard.writeText(ta.value); btn.textContent = "Copied"; }
