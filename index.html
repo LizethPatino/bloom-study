@@ -76,19 +76,25 @@ section.pad>h1:first-of-type{margin-top:26px}
 .appbar{background:var(--header);color:var(--on-header);
   margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px)));
   padding-inline:max(16px,env(safe-area-inset-left,0px));
-  padding-block:15px 0;border-radius:0 0 22px 22px}
+  padding-block:11px 0;border-radius:0;
+  box-shadow:0 1px 0 rgba(36,27,46,.08)}
 .appbar-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.brand{font-weight:700;letter-spacing:-.035em;font-size:1.38rem;display:flex;align-items:center;gap:9px}
-.tabs{display:flex;gap:28px;margin-top:14px;font-size:.9rem;font-weight:500}
-.tab{padding-bottom:10px;color:rgba(255,255,255,.62)}
+.brand{font-weight:700;letter-spacing:-.035em;font-size:1.2rem;display:flex;align-items:center;gap:8px}
+.tabs{display:flex;gap:26px;margin-top:9px;font-size:.84rem;font-weight:500}
+.tab{padding-bottom:8px;color:rgba(255,255,255,.62)}
 .tab.on{color:#fff;font-weight:700;box-shadow:inset 0 -3px 0 var(--accent)}
 
 /* ---- post ---- */
-.post{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px;margin-block:14px}
+.post{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px;margin-block:12px}
 .tag{display:inline-block;background:var(--brand-wash);color:var(--brand);font-size:.72rem;font-weight:700;
   letter-spacing:.04em;padding:4px 11px;border-radius:999px}
 .ptitle{font-size:1.1rem;font-weight:600;margin:10px 0 14px;line-height:1.32;letter-spacing:-.02em}
-.media{border-radius:14px;aspect-ratio:16/10;display:block;max-width:100%}
+.media{border-radius:14px;aspect-ratio:16/10;display:block;max-width:100%;width:100%;object-fit:cover}
+/* reaction condition: fit the post and all five controls on one screen */
+.reactview{height:calc(100dvh - var(--barh,96px));display:flex;flex-direction:column;overflow:hidden}
+.reactview .post{flex:1;display:flex;flex-direction:column;min-height:0;margin-block:10px}
+.reactview .media{flex:1;min-height:52px;height:auto;aspect-ratio:auto}
+.reactview .prog{flex:none}
 .byline{display:flex;align-items:center;gap:11px;margin-top:14px}
 .avatar{width:36px;height:36px;border-radius:50%;flex:none;display:grid;place-items:center;
   font-family:var(--display);font-weight:700;font-size:.82rem;color:#fff}
@@ -99,20 +105,21 @@ section.pad>h1:first-of-type{margin-top:26px}
 .icon{width:24px;height:24px;color:var(--muted)}
 
 /* ---- reactions ---- */
-.reactbar{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
-.react{background:var(--brand-wash);color:var(--brand);padding:13px 10px;font-size:.9rem;font-weight:600;
+.reactbar{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:2px}
+.react{background:var(--brand-wash);color:var(--brand);padding:9px 2px;font-size:.66rem;font-weight:600;
+  flex-direction:column;gap:5px;line-height:1.15;text-align:center;hyphens:none;
   display:flex;gap:8px;align-items:center;justify-content:center;min-width:0;
   border:1.5px solid transparent;transition:background .12s,transform .12s}
 .react:hover{background:var(--accent-wash);border-color:var(--accent);color:var(--accent)}
 .react:active{transform:scale(.97)}
-.react span{font-size:1.05rem;line-height:1}
-.skip{background:transparent;border:1.5px solid var(--line);color:var(--muted);padding:12px;
+.react span{font-size:1.25rem;line-height:1}
+.skip{background:transparent;border:1.5px solid var(--line);color:var(--muted);padding:10px;
   font-weight:600;font-size:.9rem;width:100%;margin-top:10px}
 .skip:hover{border-color:var(--muted)}
-.hint{font-size:.8rem;color:var(--muted);margin:12px 0 0;text-align:center}
+.hint{font-size:.76rem;color:var(--muted);margin:8px 0 0;text-align:center}
 
 /* ---- progress ---- */
-.prog{height:5px;background:var(--line);border-radius:3px;overflow:hidden;margin-block:16px 6px}
+.prog{height:5px;background:var(--line);border-radius:3px;overflow:hidden;margin-block:12px 6px}
 .prog span{display:block;height:100%;background:var(--brand);border-radius:3px;transition:width .3s}
 .progtext{font-size:.76rem;color:var(--muted);font-variant-numeric:tabular-nums;margin:0 0 4px}
 
@@ -501,6 +508,12 @@ let stage = "setup";
 function show(name){
   stage = name;
   views.forEach(v => $("#v-"+v).hidden = (v !== name));
+  if (name === "feed"){
+    // the reaction screen is sized against the real bar height, and the bar
+    // can only be measured once the screen is visible
+    const h = Math.round($(".appbar").getBoundingClientRect().height);
+    if (h) document.documentElement.style.setProperty("--barh", h + "px");
+  }
   window.scrollTo(0,0);
   if (name !== "done" && name !== "data") saveProgress();
 }
@@ -620,14 +633,13 @@ function renderReactionPost(){
   const p = FEED_POSTS[reactIndex];
   const pct = Math.round(reactIndex / FEED_POSTS.length * 100);
   feed.innerHTML =
-    `<div class="prog" aria-hidden="true"><span style="width:${pct}%"></span></div>`
+    `<div class="reactview"><div class="prog" aria-hidden="true"><span style="width:${pct}%"></span></div>`
     + postHTML(p, false)
     + `<div class="reactbar">
          ${REACTIONS.map((r,i)=>`<button class="react" data-r="${i}"><span aria-hidden="true">${r[1]}</span>${r[0]}</button>`).join("")}
        </div>
        <button class="skip" data-r="-1">Not interested</button>
-       <p class="hint">Choose a reaction to see the next post</p>
-       <div style="height:26px"></div>`;
+       <div style="height:10px"></div></div>`;
   feed.querySelectorAll("[data-r]").forEach(b => b.addEventListener("click", () => {
     const i = Number(b.dataset.r);
     S.reactions.push({ post:p.id, reaction: i < 0 ? "not_interested" : REACTIONS[i][0], at: Date.now() - S.feedStart });
