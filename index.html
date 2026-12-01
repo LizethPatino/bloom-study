@@ -51,12 +51,16 @@ input:focus,select:focus{border-color:var(--brand-soft);outline:none}
 /* Every non-feed screen is a full-height column: content at the top, the
    primary action pushed to the bottom edge. Without this, a short screen
    leaves two thirds of a tall phone empty and reads as broken. */
-.pad{padding-block:0 22px;min-height:100dvh;display:flex;flex-direction:column}
+.pad{padding-block:22px}
+/* Full height applies to whole screens only. `.pad` is also used on inner
+   blocks (the memory-test header, the end-of-feed card); giving those
+   100dvh pushes their siblings off the screen. */
+section.pad{padding-block:0 22px;min-height:100dvh;display:flex;flex-direction:column}
 /* an author display rule beats the UA rule for [hidden], so restate it or
    every screen renders at once */
 [hidden]{display:none!important}
-.pad>.grow{flex:1}
-.pad>.btn:last-child,.pad>.cta{margin-top:auto;margin-bottom:max(26px,env(safe-area-inset-bottom,0px))}
+section.pad>.btn:last-child,section.pad>.cta{margin-top:auto;
+  margin-bottom:max(26px,env(safe-area-inset-bottom,0px))}
 
 /* slim brand bar, on every screen so the app never looks like a bare form */
 .topbar{display:flex;align-items:center;gap:9px;font-weight:700;letter-spacing:-.03em;
@@ -66,7 +70,7 @@ input:focus,select:focus{border-color:var(--brand-soft);outline:none}
   border-bottom:1px solid var(--line);background:var(--surface)}
 .topbar .step{margin-left:auto;font-size:.72rem;font-weight:600;letter-spacing:.08em;
   text-transform:uppercase;color:var(--muted)}
-.pad>h1:first-of-type{margin-top:26px}
+section.pad>h1:first-of-type{margin-top:26px}
 
 /* ---- app chrome ---- */
 .appbar{background:var(--header);color:var(--on-header);
