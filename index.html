@@ -34,7 +34,8 @@ body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--body);
   padding-right:max(16px,env(safe-area-inset-right,0px));
   padding-block:0}
 h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;letter-spacing:-.022em}
-button{font:inherit;cursor:pointer;border:0;border-radius:14px}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;
+  -webkit-tap-highlight-color:transparent}
 .btn{background:var(--brand);color:#fff;padding:15px 20px;font-weight:600;letter-spacing:-.005em;width:100%;
   box-shadow:0 2px 10px rgba(107,62,145,.22);transition:transform .12s,box-shadow .12s}
 .btn:active{transform:translateY(1px);box-shadow:0 1px 5px rgba(107,62,145,.2)}
@@ -110,12 +111,16 @@ section.pad>h1:first-of-type{margin-top:26px}
   flex-direction:column;gap:5px;line-height:1.15;text-align:center;hyphens:none;
   display:flex;gap:8px;align-items:center;justify-content:center;min-width:0;
   border:1.5px solid transparent;transition:background .12s,transform .12s}
-.react:hover{background:var(--accent-wash);border-color:var(--accent);color:var(--accent)}
+/* Touch browsers leave :hover on the last element tapped, so the next
+   post inherited a highlighted reaction. Hover is for mice only. */
+@media (hover:hover) and (pointer:fine){
+  .react:hover{background:var(--accent-wash);border-color:var(--accent);color:var(--accent)}
+}
 .react:active{transform:scale(.97)}
 .react span{font-size:1.25rem;line-height:1}
 .skip{background:transparent;border:1.5px solid var(--line);color:var(--muted);padding:10px;
   font-weight:600;font-size:.9rem;width:100%;margin-top:10px}
-.skip:hover{border-color:var(--muted)}
+@media (hover:hover) and (pointer:fine){ .skip:hover{border-color:var(--muted)} }
 .hint{font-size:.76rem;color:var(--muted);margin:8px 0 0;text-align:center}
 
 /* ---- progress ---- */
@@ -128,7 +133,7 @@ section.pad>h1:first-of-type{margin-top:26px}
 .oldnew button{padding:20px 12px;font-weight:700;font-size:1.05rem;letter-spacing:.04em;
   border:2px solid var(--brand);background:var(--surface);color:var(--brand);line-height:1.25;
   transition:background .12s,transform .12s}
-.oldnew button:hover{background:var(--brand-wash)}
+@media (hover:hover) and (pointer:fine){ .oldnew button:hover{background:var(--brand-wash)} }
 .oldnew button:active{transform:scale(.98)}
 .oldnew small{display:block;font-weight:500;font-size:.76rem;font-family:var(--body);color:var(--muted);margin-top:3px}
 
