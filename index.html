@@ -117,6 +117,11 @@ section.pad>h1:first-of-type{margin-top:26px}
   .react:hover{background:var(--accent-wash);border-color:var(--accent);color:var(--accent)}
 }
 .react:active{transform:scale(.97)}
+/* confirmation of the choice just made, held briefly so the
+   participant sees which button they pressed */
+.react.chosen,.skip.chosen{background:var(--brand);border-color:var(--brand);color:#fff;
+  transform:scale(1.03);box-shadow:0 2px 10px rgba(107,62,145,.3)}
+.skip.chosen{color:#fff}
 .react span{font-size:1.25rem;line-height:1}
 .skip{background:transparent;border:1.5px solid var(--line);color:var(--muted);padding:10px;
   font-weight:600;font-size:.9rem;width:100%;margin-top:10px}
@@ -613,6 +618,11 @@ function postHTML(p, withActions){
 
 // ---------------- feed ----------------
 let reactIndex = 0;
+// How long the chosen reaction stays on screen before the next post.
+// Identical for every participant in this condition, and ~5s across
+// all 30 posts against a mean exposure of several minutes.
+const REACT_HOLD = 180;
+let reactLocked = false;
 
 function buildFeed(){
   const feed = $("#feed");
@@ -628,6 +638,7 @@ function buildFeed(){
 }
 
 function renderReactionPost(){
+  reactLocked = false;
   const feed = $("#feed");
   if (reactIndex >= FEED_POSTS.length){
     feed.innerHTML = "";
@@ -646,12 +657,14 @@ function renderReactionPost(){
        <button class="skip" data-r="-1">Not interested</button>
        <div style="height:10px"></div></div>`;
   feed.querySelectorAll("[data-r]").forEach(b => b.addEventListener("click", () => {
+    if (reactLocked) return;          // a second tap must not skip a post
+    reactLocked = true;
+    b.classList.add("chosen");        // show which one was pressed
     const i = Number(b.dataset.r);
     S.reactions.push({ post:p.id, reaction: i < 0 ? "not_interested" : REACTIONS[i][0], at: Date.now() - S.feedStart });
     reactIndex++;
     saveProgress();
-    renderReactionPost();
-    window.scrollTo(0,0);
+    setTimeout(() => { renderReactionPost(); window.scrollTo(0,0); }, REACT_HOLD);
   }));
 }
 
