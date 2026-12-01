@@ -1,5 +1,15 @@
-<meta name="claude:viewport-fit-sides" content="cover">
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#4A2A63">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bloom">
 <title>Bloom Study App</title>
+</head>
+<body>
 <style>
 /* Layout: one phone-width column; each stage is a full-height view swapped in place.
    Deliberately single-theme: every participant must see an identical stimulus,
@@ -37,7 +47,26 @@ input,select{width:100%;padding:13px 14px;border:1.6px solid var(--line);border-
 input:focus,select:focus{border-color:var(--brand-soft);outline:none}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px;margin-block:16px}
 .muted{color:var(--muted);font-size:.9rem}
-.pad{padding-block:26px}
+
+/* Every non-feed screen is a full-height column: content at the top, the
+   primary action pushed to the bottom edge. Without this, a short screen
+   leaves two thirds of a tall phone empty and reads as broken. */
+.pad{padding-block:0 22px;min-height:100dvh;display:flex;flex-direction:column}
+/* an author display rule beats the UA rule for [hidden], so restate it or
+   every screen renders at once */
+[hidden]{display:none!important}
+.pad>.grow{flex:1}
+.pad>.btn:last-child,.pad>.cta{margin-top:auto;margin-bottom:max(26px,env(safe-area-inset-bottom,0px))}
+
+/* slim brand bar, on every screen so the app never looks like a bare form */
+.topbar{display:flex;align-items:center;gap:9px;font-weight:700;letter-spacing:-.03em;
+  font-size:1.05rem;color:var(--header);
+  margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px)));
+  padding:16px max(16px,env(safe-area-inset-left,0px));
+  border-bottom:1px solid var(--line);background:var(--surface)}
+.topbar .step{margin-left:auto;font-size:.72rem;font-weight:600;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--muted)}
+.pad>h1:first-of-type{margin-top:26px}
 
 /* ---- app chrome ---- */
 .appbar{background:var(--header);color:var(--on-header);
@@ -149,8 +178,8 @@ textarea.open{min-height:96px;font-family:var(--body);font-size:.95rem}
       <input id="pid" placeholder="P01" autocomplete="off">
       <label for="cond">Condition</label>
       <select id="cond">
-        <option value="reaction">Reaction-based — must react to continue</option>
-        <option value="scroll">Infinite scroll — free scrolling</option>
+        <option value="reaction">Reaction-based</option>
+        <option value="scroll">Infinite scroll</option>
       </select>
       <button class="btn" id="go">Start session</button>
     </div>
@@ -160,7 +189,7 @@ textarea.open{min-height:96px;font-family:var(--body);font-size:.95rem}
       <button class="btn" id="resume">Resume it</button>
       <button class="btn-ghost" id="discard" style="margin-top:10px">Discard</button>
     </div>
-    <button class="btn-ghost" id="open-data" style="margin-bottom:30px">Collected data <span id="n-sessions"></span></button>
+    <button class="btn-ghost cta" id="open-data">Collected data <span id="n-sessions"></span></button>
   </section>
 
   <!-- ======================= PRE-STUDY QUESTIONNAIRE ======================= -->
@@ -191,7 +220,7 @@ textarea.open{min-height:96px;font-family:var(--body);font-size:.95rem}
     </div>
 
     <p class="counthint" id="gen-count"></p>
-    <button class="btn" id="to-feed" style="margin-bottom:30px">Continue</button>
+    <button class="btn" id="to-feed">Continue</button>
   </section>
 
   <!-- ======================= EXPERIENCE QUESTIONNAIRE ======================= -->
@@ -206,7 +235,7 @@ textarea.open{min-height:96px;font-family:var(--body);font-size:.95rem}
       </div>
     </div>
     <p class="counthint" id="exp-count"></p>
-    <button class="btn" id="to-done" style="margin-bottom:30px">Finish</button>
+    <button class="btn" id="to-done">Finish</button>
   </section>
 
   <!-- ======================= COLLECTED DATA ======================= -->
@@ -221,7 +250,7 @@ textarea.open{min-height:96px;font-family:var(--body);font-size:.95rem}
       <textarea id="all-csv" readonly aria-label="All collected data"></textarea>
       <button class="btn-ghost" id="copy-all" style="margin-top:12px">Copy all data</button>
     </div>
-    <button class="btn" id="data-back" style="margin-bottom:30px">Back</button>
+    <button class="btn" id="data-back">Back</button>
   </section>
 
   <!-- ======================= FEED ======================= -->
@@ -308,7 +337,7 @@ textarea.open{min-height:96px;font-family:var(--body);font-size:.95rem}
       </div>
     </details>
 
-    <button class="btn" id="restart" style="margin-bottom:30px">New participant</button>
+    <button class="btn" id="restart">New participant</button>
   </section>
 </div>
 
@@ -449,6 +478,21 @@ const S = { pid:"", cond:"", feedStart:0, feedEnd:0, reactions:[], answers:[], o
             demo:{ age:"", gender:"", country:"" }, general:{}, exp:{}, expOpen:"" };
 const $ = s => document.querySelector(s);
 const views = ["setup","survey","feed","stroop","test","exp","done","data"];
+
+/* The feed carries the full app bar; every other screen gets a slim one,
+   so no screen is a bare form floating on an empty page. */
+const MARK = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+  <path d="M12 3c2.5 2.6 2.5 5.4 0 8-2.5-2.6-2.5-5.4 0-8z" fill="currentColor"/>
+  <path d="M12 21c-2.5-2.6-2.5-5.4 0-8 2.5 2.6 2.5 5.4 0 8z" fill="currentColor" opacity=".55"/>
+  <path d="M3 12c2.6-2.5 5.4-2.5 8 0-2.6 2.5-5.4 2.5-8 0z" fill="currentColor" opacity=".75"/>
+  <path d="M21 12c-2.6 2.5-5.4 2.5-8 0 2.6-2.5 5.4-2.5 8 0z" fill="currentColor" opacity=".4"/>
+</svg>Bloom`;
+document.querySelectorAll("section.pad").forEach(sec => {
+  const bar = document.createElement("div");
+  bar.className = "topbar";
+  bar.innerHTML = MARK;
+  sec.prepend(bar);
+});
 let stage = "setup";
 function show(name){
   stage = name;
@@ -856,3 +900,5 @@ refreshCount();
 
 show("setup");
 </script>
+</body>
+</html>
