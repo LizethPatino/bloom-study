@@ -95,6 +95,9 @@ section.pad>h1:first-of-type{margin-top:26px}
 /* reaction condition: fit the post and all five controls on one screen */
 .reactview{height:calc(100dvh - var(--barh,96px));display:flex;flex-direction:column;overflow:hidden}
 .reactview .post{flex:1;display:flex;flex-direction:column;min-height:0;margin-block:10px}
+/* a flex column stretches its children, which blew the category chip
+   out to the full card width in this condition only */
+.reactview .tag{align-self:flex-start}
 .reactview .media{flex:1;min-height:52px;height:auto;aspect-ratio:auto}
 .reactview .prog{flex:none}
 .byline{display:flex;align-items:center;gap:11px;margin-top:14px}
