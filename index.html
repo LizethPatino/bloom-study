@@ -111,8 +111,8 @@ section.pad>h1:first-of-type{margin-top:26px}
 
 /* ---- reactions ---- */
 .reactbar{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:2px}
-.react{background:var(--brand-wash);color:var(--brand);padding:9px 2px;font-size:.66rem;font-weight:600;
-  flex-direction:column;gap:5px;line-height:1.15;text-align:center;hyphens:none;
+.react{background:var(--brand-wash);color:var(--brand);padding:9px 1px;font-size:.58rem;font-weight:600;
+  flex-direction:column;gap:5px;line-height:1.15;text-align:center;
   display:flex;gap:8px;align-items:center;justify-content:center;min-width:0;
   border:1.5px solid transparent;transition:background .12s,transform .12s}
 /* Touch browsers leave :hover on the last element tapped, so the next
@@ -127,6 +127,7 @@ section.pad>h1:first-of-type{margin-top:26px}
   transform:scale(1.03);box-shadow:0 2px 10px rgba(107,62,145,.3)}
 .skip.chosen{color:#fff}
 .react span{font-size:1.25rem;line-height:1}
+.react .rlabel{font-size:inherit;line-height:1.15;overflow-wrap:break-word}
 .skip{background:transparent;border:1.5px solid var(--line);color:var(--muted);padding:10px;
   font-weight:600;font-size:.9rem;width:100%;margin-top:10px}
 @media (hover:hover) and (pointer:fine){ .skip:hover{border-color:var(--muted)} }
@@ -481,7 +482,11 @@ if (FEED_POSTS.length !== 30 || FEED_POSTS.some(p => !p)) {
   throw new Error("feed order does not match the post set");
 }
 const TEST_POSTS = POSTS.filter(p => p.inTest);   // 30 = 20 seen + 10 unseen
-const REACTIONS = [["Like","👍"],["Congrats!","🎉"],["Inspiring!","💡"],["Love it!","❤️"]];
+/* Labels are the paper's own wording. The third entry, where present,
+   is only how the label is drawn: a soft hyphen lets the long one break
+   as "Congratu-/lations!" instead of mid-syllable. The stored value is
+   always the first entry. */
+const REACTIONS = [["Like","👍"],["Congratulations!","🎉","Congratu\u00ADlations!"],["Inspiring!","💡"],["Love it!","❤️"]];
 
 /* ---- questionnaires ------------------------------------------------
    GENERAL SURVEY and REACTION-BASED INTERFACE SURVEY are reproduced
@@ -604,6 +609,10 @@ function countHint(el, store, prefix, total){
 }
 
 function restoreLikert(host, store){
+  // The browser restores checked radios on reload or back-navigation, which
+  // would show one participant the previous participant's answers. Clear
+  // first, always, then restore only what this session actually holds.
+  host.querySelectorAll("input[type=radio]").forEach(r => { r.checked = false; });
   Object.entries(store).forEach(([name, val]) => {
     const r = host.querySelector(`input[name="${name}"][value="${val}"]`);
     if (r) r.checked = true;
@@ -705,7 +714,7 @@ function renderReactionPost(){
     `<div class="reactview"><div class="prog" aria-hidden="true"><span style="width:${pct}%"></span></div>`
     + postHTML(p, false)
     + `<div class="reactbar">
-         ${REACTIONS.map((r,i)=>`<button class="react" data-r="${i}"><span aria-hidden="true">${r[1]}</span>${r[0]}</button>`).join("")}
+         ${REACTIONS.map((r,i)=>`<button class="react" data-r="${i}"><span aria-hidden="true">${r[1]}</span><span class="rlabel">${r[2] || r[0]}</span></button>`).join("")}
        </div>
        <button class="skip" data-r="-1">Not interested</button>
        <div style="height:10px"></div></div>`;
