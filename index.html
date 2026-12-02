@@ -464,7 +464,22 @@ CATS.forEach(([cat, key, hue, items]) => {
   });
 });
 
-const FEED_POSTS = POSTS.filter(p => p.inFeed);   // 30
+/* Fixed feed order, identical for every participant and both conditions,
+   as in the original study. Built so that no two consecutive posts share a
+   category and the three posts of a category are at least 8 apart: the
+   natural a,b,c grouping put three of the same category back to back, and
+   that lets people remember them as a block rather than as separate posts,
+   which would inflate recall in both conditions. Generated with seed 15376;
+   see the protocol's stimulus section. */
+const FEED_ORDER = [
+  "res-a", "growth-a", "sport-a", "tech-a", "biz-a", "hob-a", "cook-a", "yoga-a", "art-a", "learn-a",
+  "growth-b", "res-b", "sport-b", "hob-b", "cook-b", "tech-b", "yoga-b", "biz-b", "learn-b", "art-b",
+  "res-c", "sport-c", "hob-c", "growth-c", "yoga-c", "cook-c", "tech-c", "art-c", "learn-c", "biz-c"
+];
+const FEED_POSTS = FEED_ORDER.map(id => POSTS.find(p => p.id === id));   // 30
+if (FEED_POSTS.length !== 30 || FEED_POSTS.some(p => !p)) {
+  throw new Error("feed order does not match the post set");
+}
 const TEST_POSTS = POSTS.filter(p => p.inTest);   // 30 = 20 seen + 10 unseen
 const REACTIONS = [["Like","👍"],["Congrats!","🎉"],["Inspiring!","💡"],["Love it!","❤️"]];
 
