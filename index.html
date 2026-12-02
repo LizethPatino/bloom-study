@@ -90,7 +90,8 @@ section.pad>h1:first-of-type{margin-top:26px}
 .tag{display:inline-block;background:var(--brand-wash);color:var(--brand);font-size:.72rem;font-weight:700;
   letter-spacing:.04em;padding:4px 11px;border-radius:999px}
 .ptitle{font-size:1.1rem;font-weight:600;margin:10px 0 14px;line-height:1.32;letter-spacing:-.02em}
-.media{border-radius:14px;aspect-ratio:16/10;display:block;max-width:100%;width:100%;object-fit:cover}
+.media{border-radius:14px;aspect-ratio:16/10;display:block;max-width:100%;width:100%;
+  object-fit:cover;background:var(--brand-wash)}
 /* reaction condition: fit the post and all five controls on one screen */
 .reactview{height:calc(100dvh - var(--barh,96px));display:flex;flex-direction:column;overflow:hidden}
 .reactview .post{flex:1;display:flex;flex-direction:column;min-height:0;margin-block:10px}
@@ -591,7 +592,35 @@ function restoreLikert(host, store){
   });
 }
 
+/* Photographs live in img/<post-id>.jpg next to this file. Drop them in
+   and every post uses them; if one is missing that post falls back to its
+   illustration, so a half-finished folder can never show a broken image
+   to a participant. Set USE_PHOTOS to false to force illustrations. */
+const USE_PHOTOS = true;
+
+/* A few files were saved under a different stem. Each post tries its own
+   name first, then any alias, then its illustration — so no file has to
+   be renamed and a missing one still never shows as broken. */
+const IMG_ALIAS = { biz:"bissu", res:"resea", hob:"hobb" };   // post prefix -> file prefix
+const aliasFor = id => {
+  const [pre, suf] = id.split("-");
+  return IMG_ALIAS[pre] ? IMG_ALIAS[pre] + "-" + suf : null;
+};
+
 function media(p){
+  if (USE_PHOTOS){
+    const alias = aliasFor(p.id);
+    const next = alias
+      ? `this.onerror=function(){this.outerHTML=window.__illus('${p.id}')};this.src='img/${alias}.jpg'`
+      : `this.outerHTML=window.__illus('${p.id}')`;
+    return `<img class="media" src="img/${p.id}.jpg" alt="" loading="eager" decoding="async"
+      onerror="${next}">`;
+  }
+  return illustration(p);
+}
+window.__illus = id => illustration(POSTS.find(q => q.id === id));
+
+function illustration(p){
   const h = p.hue, h2 = (h + 34) % 360;
   return `<svg class="media" viewBox="0 0 320 200" role="img" aria-label="Illustration for ${p.title}">
     <defs><linearGradient id="g-${p.id}" x1="0" y1="0" x2="1" y2="1">
