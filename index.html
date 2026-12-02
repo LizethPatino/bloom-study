@@ -256,7 +256,7 @@ textarea.open{min-height:96px;font-family:var(--body);font-size:.95rem}
     <div class="card">
       <div id="exp-items"></div>
       <div class="qgroup">
-        <p class="q"><b>8.</b> Are there any changes or improvements you would recommend regarding the current interaction mechanism?</p>
+        <p class="q"><b><span id="exp-open-n">8</span>.</b> Are there any changes or improvements you would recommend regarding the current interaction mechanism?</p>
         <textarea id="exp-open" class="open" aria-label="Changes or improvements you would recommend" placeholder="Optional"></textarea>
       </div>
     </div>
@@ -498,31 +498,57 @@ const REACTIONS = [["Like","👍"],["Congratulations!","🎉","Congratu\u00ADlat
    only the mechanism phrase swapped for the scroll group. That swap is
    a documented deviation, not part of the original instrument.
 -------------------------------------------------------------------*/
+/* Item sets. GENERAL and the reaction-group items are verbatim from the
+   appendix of Ruiz, Molina Leon & Heuer (2024), five-point scale.
+
+   The original gave the interface survey to the treatment group only, so
+   it could not say whether friction is worse than ordinary scrolling.
+   This replication asks both groups, but only the items that measure the
+   same thing in both:
+     e2 frustration, e3 demotivation  the paper's headline figures
+                                      (53% and 33%) with no baseline
+     e6 ease, e7 layout               plain usability, condition-free
+     e9 attention                     added here, identical for both; the
+                                      paper's own attention item is causal
+                                      ("made me pay MORE attention") and
+                                      the control group has no
+                                      manipulation to compare against
+     e8_text                          open comment
+   e1, e4 and e5 stay with the reaction group alone because they do not
+   transfer: in the control, "motivated to react" reads as the pull to
+   keep scrolling, which is the opposite construct; the causal attention
+   item presupposes a contrast the control does not have; and every
+   platform already scrolls freely, so wanting it elsewhere is vacuous.
+   Those three keep the paper's wording untouched. */
 const GENERAL = [
-  "I find myself spending more time on social media platforms than initially intended.",
-  "I lose track of time when using social media platforms.",
-  "It is important to me to recall the content I find valuable on social media.",
-  "At the end of the day, I remember most of the content I consume on social media platforms.",
-  "I use social media without really paying attention to what I am doing."
+  ["g1", "I find myself spending more time on social media platforms than initially intended."],
+  ["g2", "I lose track of time when using social media platforms."],
+  ["g3", "It is important to me to recall the content I find valuable on social media."],
+  ["g4", "At the end of the day, I remember most of the content I consume on social media platforms."],
+  ["g5", "I use social media without really paying attention to what I am doing."]
 ];
+
 const EXP_REACTION = [
-  "I was motivated to react to each post.",
-  "It was frustrating having to react to every post before going to the next one.",
-  "I felt demotivated to continue using the app every time that I had to react to a post.",
-  "Having to react to each post made me pay more attention to the content of the posts.",
-  "I would like to see more social media platforms having this feature (i.e., having to react to each post).",
-  "I found the interface easy to interact with.",
-  "The screen layout was well organized."
+  ["e1", "I was motivated to react to each post."],
+  ["e2", "It was frustrating having to react to every post before going to the next one."],
+  ["e3", "I felt demotivated to continue using the app every time that I had to react to a post."],
+  ["e4", "Having to react to each post made me pay more attention to the content of the posts."],
+  ["e5", "I would like to see more social media platforms having this feature (i.e., having to react to each post)."],
+  ["e6", "I found the interface easy to interact with."],
+  ["e7", "The screen layout was well organized."],
+  ["e9", "I paid close attention to the content of the posts."]
 ];
+
 const EXP_SCROLL = [
-  "I was motivated to keep scrolling to each next post.",
-  "It was frustrating scrolling from one post to the next one.",
-  "I felt demotivated to continue using the app as I scrolled from post to post.",
-  "Scrolling freely from post to post made me pay more attention to the content of the posts.",
-  "I would like to see more social media platforms working this way (i.e., scrolling freely from post to post).",
-  "I found the interface easy to interact with.",
-  "The screen layout was well organized."
+  ["e2", "It was frustrating to move from one post to the next."],
+  ["e3", "I felt demotivated to continue using the app each time I moved to the next post."],
+  ["e6", "I found the interface easy to interact with."],
+  ["e7", "The screen layout was well organized."],
+  ["e9", "I paid close attention to the content of the posts."]
 ];
+
+const expItems = cond => cond === "reaction" ? EXP_REACTION : EXP_SCROLL;
+
 const SCALE = ["Strongly disagree","Disagree","Neutral","Agree","Strongly agree"];
 
 const S = { pid:"", cond:"", feedStart:0, feedEnd:0, reactions:[], answers:[], order:[],
@@ -582,20 +608,17 @@ function shuffle(a){ const r=a.slice(); for(let i=r.length-1;i>0;i--){const j=Ma
    Item order is fixed, as in the original. 1 = strongly disagree,
    5 = strongly agree. An unanswered item stays empty in the export
    rather than being coerced to a middle value. ----------------- */
-function renderLikert(host, items, prefix, store, onChange){
-  host.innerHTML = items.map((text, i) => {
-    const n = i + 1, name = prefix + n;
-    return `<div class="qgroup">
-      <p class="q" id="lbl-${name}"><b>${n}.</b> ${text}</p>
-      <div class="likert" role="radiogroup" aria-labelledby="lbl-${name}">
+function renderLikert(host, items, store, onChange){
+  host.innerHTML = items.map(([code, text], i) => `<div class="qgroup">
+      <p class="q" id="lbl-${code}"><b>${i + 1}.</b> ${text}</p>
+      <div class="likert" role="radiogroup" aria-labelledby="lbl-${code}">
         ${SCALE.map((lab, k) => `<label>
-            <input type="radio" name="${name}" value="${k+1}" aria-label="${lab}">
+            <input type="radio" name="${code}" value="${k+1}" aria-label="${lab}">
             <span aria-hidden="true">${k+1}</span>
           </label>`).join("")}
       </div>
       <div class="anchors"><span>${SCALE[0]}</span><span>${SCALE[4]}</span></div>
-    </div>`;
-  }).join("");
+    </div>`).join("");
   host.querySelectorAll("input[type=radio]").forEach(r => r.addEventListener("change", () => {
     store[r.name] = Number(r.value);
     saveProgress();
@@ -603,8 +626,10 @@ function renderLikert(host, items, prefix, store, onChange){
   }));
 }
 
-function countHint(el, store, prefix, total){
-  const n = Array.from({length: total}, (_, i) => store[prefix + (i+1)]).filter(v => v).length;
+const answered = (items, store) => items.filter(([code]) => store[code]).length;
+
+function countHint(el, items, store){
+  const n = answered(items, store), total = items.length;
   el.textContent = n === total ? `All ${total} answered` : `${n} of ${total} answered — you may skip any`;
 }
 
@@ -784,15 +809,12 @@ function cell(v){
 }
 const csv = t => t.map(r => r.map(cell).join(",")).join("\n");
 
-const nAns = (store, total) =>
-  Array.from({length: total}, (_, i) => store[(total === 5 ? "g" : "e") + (i+1)]).filter(v => v).length;
-
 function surveyRows(d){
-  const out = [];
+  const pid = d.pid || d.participant, cond = d.cond || d.condition;
   const gen = d.general || {}, exp = d.exp || {};
-  for (let i = 1; i <= 5; i++) out.push([d.pid || d.participant, d.cond || d.condition, "pre",  "g" + i, gen["g" + i] || ""]);
-  for (let i = 1; i <= 7; i++) out.push([d.pid || d.participant, d.cond || d.condition, "post", "e" + i, exp["e" + i] || ""]);
-  out.push([d.pid || d.participant, d.cond || d.condition, "post", "e8_text", d.expOpen || ""]);
+  const out = GENERAL.map(([code]) => [pid, cond, "pre", code, gen[code] || ""]);
+  expItems(cond).forEach(([code]) => out.push([pid, cond, "post", code, exp[code] || ""]));
+  out.push([pid, cond, "post", "e8_text", d.expOpen || ""]);
   return out;
 }
 
@@ -812,7 +834,7 @@ function finish(){
     <tr><td>False alarms — said “old” to new posts</td><td>${fas} / ${unseen.length}</td></tr>
     <tr><td>Browsing time</td><td>${Math.floor(secs/60)}m ${String(secs%60).padStart(2,"0")}s</td></tr>
     <tr><td>Reactions recorded</td><td>${S.reactions.length}</td></tr>
-    <tr><td>Questionnaires</td><td>${nAns(S.general,5)}/5 before, ${nAns(S.exp,7)}/7 after</td></tr>`;
+    <tr><td>Questionnaires</td><td>${answered(GENERAL, S.general)}/${GENERAL.length} before, ${answered(expItems(S.cond), S.exp)}/${expItems(S.cond).length} after</td></tr>`;
 
   const rows = [["participant","condition","post_id","was_in_feed","response"]];
   S.answers.forEach(a => rows.push([S.pid, S.cond, a.post, a.wasInFeed, a.response]));
@@ -940,12 +962,12 @@ $("#copy").addEventListener("click", async () => {
 // ---------------- flow ----------------
 function showSurvey(){
   const host = $("#gen-items");
-  renderLikert(host, GENERAL, "g", S.general, () => countHint($("#gen-count"), S.general, "g", 5));
+  renderLikert(host, GENERAL, S.general, () => countHint($("#gen-count"), GENERAL, S.general));
   restoreLikert(host, S.general);
   $("#d-age").value     = S.demo.age;
   $("#d-gender").value  = S.demo.gender;
   $("#d-country").value = S.demo.country;
-  countHint($("#gen-count"), S.general, "g", 5);
+  countHint($("#gen-count"), GENERAL, S.general);
   show("survey");
 }
 ["age","gender","country"].forEach(k => {
@@ -954,11 +976,12 @@ function showSurvey(){
 
 function showExp(){
   const host = $("#exp-items");
-  const items = S.cond === "reaction" ? EXP_REACTION : EXP_SCROLL;
-  renderLikert(host, items, "e", S.exp, () => countHint($("#exp-count"), S.exp, "e", 7));
+  const items = expItems(S.cond);
+  renderLikert(host, items, S.exp, () => countHint($("#exp-count"), items, S.exp));
   restoreLikert(host, S.exp);
   $("#exp-open").value = S.expOpen;
-  countHint($("#exp-count"), S.exp, "e", 7);
+  $("#exp-open-n").textContent = items.length + 1;
+  countHint($("#exp-count"), items, S.exp);
   show("exp");
 }
 $("#exp-open").addEventListener("change", e => { S.expOpen = e.target.value.trim(); saveProgress(); });
