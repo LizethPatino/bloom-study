@@ -50,3 +50,31 @@ def box_plot(reaction, scroll, paper, ylabel, path):
     fig.tight_layout()
     fig.savefig(path, transparent=True)
     plt.close(fig)
+
+
+def false_alarm_bars(false_alarms, path):
+    """How many participants made 0, 1, 2 … false alarms (said "old" to a
+    post they had never seen). A pile-up at 0 is the ceiling effect."""
+    plt.rcParams["font.family"] = ["Inter", "DejaVu Sans"]
+    fig, ax = plt.subplots(figsize=(5, 3.6), dpi=200)
+
+    top = max(max(false_alarms), 4)
+    counts = [false_alarms.count(k) for k in range(top + 1)]
+    bars = ax.bar(range(top + 1), counts, color=[PURPLE] + [LIGHT] * top, width=0.65)
+    for bar, n in zip(bars, counts):
+        if n:
+            ax.text(bar.get_x() + bar.get_width() / 2, n + 0.2, str(n),
+                    ha="center", color=GREY, fontsize=10)
+
+    ax.set_xticks(range(top + 1))
+    ax.set_xlabel("False alarms (out of 10 new posts)", color=GREY)
+    ax.set_ylabel("Participants", color=GREY)
+    ax.tick_params(colors=GREY)
+    ax.set_yticks([])
+    for side in ("top", "right", "left"):
+        ax.spines[side].set_visible(False)
+    ax.spines["bottom"].set_color(GREY)
+
+    fig.tight_layout()
+    fig.savefig(path, transparent=True)
+    plt.close(fig)

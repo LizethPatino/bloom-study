@@ -39,7 +39,6 @@ def participant_scores(tables):
             fa=false_alarms, n_new=len(new),
             d=dprime(hits, len(old), false_alarms, len(new)),
             secs=int(session["exposure_seconds"]),
-            brk=int(session["break_seconds"]) if session.get("break_seconds") else None,
             skipped=sum(1 for r in my_reactions if r["reaction"] == "not_interested"),
             n_reac=len(my_reactions),
         ))

@@ -28,13 +28,12 @@ def by_condition(rows, key, cond):
 
 def print_participants(rows, problems):
     print(f"\n{'':5}{'condition':11}{'hits':9}{'false al.':11}{'d-prime':10}"
-          f"{'feed':9}{'break':8}{'skipped'}")
+          f"{'feed':9}{'skipped'}")
     for x in rows:
-        brk = f"{x['brk']//60}m{x['brk']%60:02d}" if x["brk"] else "—"
         skipped = f"{x['skipped']}/{x['n_reac']}" if x["n_reac"] else "—"
         print(f"{x['pid']:5}{x['cond']:11}{x['hits']:>3}/{x['n_old']:<5}"
               f"{x['fa']:>4}/{x['n_new']:<6}{x['d']:>7.2f}   "
-              f"{x['secs']//60}m{x['secs']%60:02d}s{'':3}{brk:<8}{skipped}")
+              f"{x['secs']//60}m{x['secs']%60:02d}s{'':3}{skipped}")
     if problems:
         print("\nCHECK THESE:")
         for p in problems:

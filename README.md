@@ -18,7 +18,16 @@ app/           study app
   img/         post photographs
 analysis/      analysis scripts
 data/          example data (see data/README.md)
+docs/          screenshots of the app
 ```
+
+## Screenshots
+
+| Start | Feed: reaction | Feed: scroll | Memory test |
+|---|---|---|---|
+| ![](docs/screenshots/1_start.png) | ![](docs/screenshots/3_feed_reaction.png) | ![](docs/screenshots/4_feed_scroll.png) | ![](docs/screenshots/6_memory_test.png) |
+
+More in `docs/screenshots/`.
 
 ## Run the app
 
@@ -33,6 +42,8 @@ Requires Python 3.
 pip install -r requirements.txt
 python analysis/run_analysis.py data/example_export.txt
 ```
+
+Results are printed; figures are saved in `results/`.
 
 To reproduce the reported results, use the real export instead of the example
 (see `data/README.md`).
@@ -51,5 +62,7 @@ To reproduce the reported results, use the real export instead of the example
 | `analysis/load_export.py` | reads the export file |
 | `analysis/measures.py` | hits, false alarms, d′ |
 | `analysis/group_comparison.py` | Mann-Whitney U, rank-biserial r |
+| `analysis/descriptives.py` | 95% confidence intervals, normality check |
 | `analysis/report.py` | prints results |
+| `analysis/figures.py` | box plots and false-alarm chart |
 | `analysis/run_analysis.py` | runs the analysis |

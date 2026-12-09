@@ -11,7 +11,7 @@ Steps, one module each:
     descriptives.py      95% confidence intervals, normality check
     group_comparison.py  Mann-Whitney U and rank-biserial r, as in the paper
     report.py            print the results
-    figures.py           box plots
+    figures.py           box plots and the false-alarm chart
 
 Replication of Ruiz, N., Molina León, G. & Heuer, H. (2024). Design frictions
 on social media: Balancing reduced mindless scrolling and user satisfaction.
@@ -21,7 +21,7 @@ import os
 import sys
 
 import report
-from figures import box_plot
+from figures import box_plot, false_alarm_bars
 from load_export import load_export
 from measures import completeness_problems, participant_scores
 
@@ -48,6 +48,8 @@ def main(path, out_dir):
              [s / 60 for s in by(rows, "secs", "scroll")],
              (report.PAPER["reaction"]["mins"], report.PAPER["scroll"]["mins"]),
              "Time in the feed (minutes)", os.path.join(out_dir, "boxplot_time.png"))
+    false_alarm_bars([x["fa"] for x in rows],
+                     os.path.join(out_dir, "false_alarms.png"))
     print(f"Figures saved in {out_dir}/")
 
 
