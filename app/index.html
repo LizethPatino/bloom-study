@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#4A2A63">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bloom">
+<title>Bloom Study App</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="wrap">
+  <!-- ======================= SETUP ======================= -->
+  <section id="v-setup" class="pad">
+    <h1 style="font-size:1.55rem">Session setup</h1>
+    <p class="muted">Facilitator only. The participant should not see this screen.</p>
+    <div class="card">
+      <label for="pid">Participant code</label>
+      <input id="pid" placeholder="P01" autocomplete="off">
+      <label for="cond">Condition</label>
+      <select id="cond">
+        <option value="reaction">Reaction-based</option>
+        <option value="scroll">Infinite scroll</option>
+      </select>
+      <button class="btn" id="go">Start session</button>
+    </div>
+    <div class="card" id="resume-card" hidden style="border-color:var(--accent)">
+      <h3 style="font-size:.95rem;margin-bottom:6px">Unfinished session found</h3>
+      <p class="muted" id="resume-what" style="margin-top:0"></p>
+      <button class="btn" id="resume">Resume it</button>
+      <button class="btn-ghost" id="discard" style="margin-top:10px">Discard</button>
+    </div>
+    <button class="btn-ghost cta" id="open-data">Collected data <span id="n-sessions"></span></button>
+  </section>
+
+  <!-- ======================= PRE-STUDY QUESTIONNAIRE ======================= -->
+  <section id="v-survey" class="pad" hidden>
+    <h1 style="font-size:1.45rem">Before we start</h1>
+    <p class="muted">Two short sets of questions. You can skip any question you would rather not answer.</p>
+
+    <div class="card">
+      <h2 style="font-size:1rem;margin:0 0 16px">About you</h2>
+      <label for="d-age">Age</label>
+      <input id="d-age" type="number" min="18" max="99" inputmode="numeric" placeholder="Prefer not to say — leave blank">
+      <label for="d-gender">Gender</label>
+      <select id="d-gender">
+        <option value="">Prefer not to say</option>
+        <option value="woman">Woman</option>
+        <option value="man">Man</option>
+        <option value="non-binary">Non-binary</option>
+        <option value="self-describe">Prefer to self-describe</option>
+      </select>
+      <label for="d-country">Country where you grew up</label>
+      <input id="d-country" placeholder="Prefer not to say — leave blank" autocomplete="off">
+    </div>
+
+    <div class="card">
+      <h2 style="font-size:1rem;margin:0 0 6px">How you normally use social media</h2>
+      <p class="muted" style="margin:0 0 22px">There are no right answers. Answer for your own everyday use, not for today.</p>
+      <div id="gen-items"></div>
+    </div>
+
+    <p class="counthint" id="gen-count"></p>
+    <button class="btn" id="to-feed">Continue</button>
+  </section>
+
+  <!-- ======================= EXPERIENCE QUESTIONNAIRE ======================= -->
+  <section id="v-exp" class="pad" hidden>
+    <h1 style="font-size:1.45rem">Your experience</h1>
+    <p class="muted">Last set. These are about the app you have just used. You can skip any question.</p>
+    <div class="card">
+      <div id="exp-items"></div>
+      <div class="qgroup">
+        <p class="q"><b><span id="exp-open-n">8</span>.</b> Are there any changes or improvements you would recommend regarding the current interaction mechanism?</p>
+        <textarea id="exp-open" class="open" aria-label="Changes or improvements you would recommend" placeholder="Optional"></textarea>
+      </div>
+    </div>
+    <p class="counthint" id="exp-count"></p>
+    <button class="btn" id="to-done">Finish</button>
+  </section>
+
+  <!-- ======================= COLLECTED DATA ======================= -->
+  <section id="v-data" class="pad" hidden>
+    <h1 style="font-size:1.5rem">Collected data</h1>
+    <p class="muted" id="data-status"></p>
+    <p class="muted" style="font-size:.84rem">Backed up on this phone only. Nothing is sent anywhere, and clearing the browser's data would erase it — the spreadsheet is the real record.</p>
+    <div class="card"><table id="data-list"></table></div>
+    <div class="card">
+      <h2 style="font-size:1rem;margin:0 0 4px">Export everything</h2>
+      <p class="muted" style="margin-top:4px">Paste into your spreadsheet. Safe to do at any point.</p>
+      <textarea id="all-csv" readonly aria-label="All collected data"></textarea>
+      <button class="btn-ghost" id="copy-all" style="margin-top:12px">Copy all data</button>
+    </div>
+    <div class="card" style="border-color:var(--accent)">
+      <h2 style="font-size:1rem;margin:0 0 4px">Erase everything on this phone</h2>
+      <p class="muted" style="margin-top:4px">Use this to clear test runs before the study starts, and
+        again at the end once every session is in the spreadsheet. It cannot be undone.</p>
+      <button class="btn-ghost" id="wipe" style="border-color:var(--accent);color:var(--accent)">Erase all sessions</button>
+    </div>
+    <button class="btn" id="data-back">Back</button>
+  </section>
+
+  <!-- ======================= FEED ======================= -->
+  <section id="v-feed" hidden>
+    <div class="appbar">
+      <div class="appbar-top">
+        <span class="brand">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 3c2.5 2.6 2.5 5.4 0 8-2.5-2.6-2.5-5.4 0-8z" fill="currentColor"/>
+            <path d="M12 21c-2.5-2.6-2.5-5.4 0-8 2.5 2.6 2.5 5.4 0 8z" fill="currentColor" opacity=".55"/>
+            <path d="M3 12c2.6-2.5 5.4-2.5 8 0-2.6 2.5-5.4 2.5-8 0z" fill="currentColor" opacity=".75"/>
+            <path d="M21 12c-2.6 2.5-5.4 2.5-8 0 2.6-2.5 5.4-2.5 8 0z" fill="currentColor" opacity=".4"/>
+          </svg>Bloom</span>
+        <svg class="icon" style="color:rgba(255,255,255,.7)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21" stroke-linecap="round"/></svg>
+      </div>
+      <div class="tabs"><span class="tab on">Following</span><span class="tab">Discover</span></div>
+    </div>
+    <div id="feed"></div>
+    <div id="feed-end" class="pad" hidden>
+      <div class="card endcard">
+        <h3>You've reached the end</h3>
+        <p class="muted" style="margin:0">Please hand the phone back.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= STROOP BRIDGE ======================= -->
+  <section id="v-stroop" class="pad" hidden>
+    <h1 style="font-size:1.45rem">Short break</h1>
+    <div class="card">
+      <p style="margin:0">Please hand the phone back to the researcher. There is one short task on the laptop before the last part.</p>
+    </div>
+    <details class="fac">
+      <summary>Facilitator</summary>
+      <div class="facbody">
+        <p style="margin-top:0">Open the Stroop task on the laptop and let the participant work through it for five minutes. Nothing is recorded from it.</p>
+        <p class="muted" style="word-break:break-all;margin-bottom:0">faculty.washington.edu/chudler/words.html</p>
+      </div>
+    </details>
+    <button class="btn" id="to-test">Continue</button>
+  </section>
+
+  <!-- ======================= MEMORY TEST ======================= -->
+  <section id="v-test" hidden>
+    <div class="pad" style="padding-bottom:0">
+      <h2 style="font-size:1.1rem">Have you seen this post before?</h2>
+      <div class="prog"><span id="test-prog" style="width:0%"></span></div>
+      <p class="progtext" id="test-count"></p>
+    </div>
+    <div id="test-post"></div>
+    <div class="oldnew">
+      <button id="btn-old">OLD<small>I saw it</small></button>
+      <button id="btn-new">NEW<small>I did not</small></button>
+    </div>
+  </section>
+
+  <!-- ======================= DONE ======================= -->
+  <section id="v-done" class="pad" hidden>
+    <h1 style="font-size:1.5rem">That's everything</h1>
+    <p class="muted">Thank you for taking part. The researcher will now explain what the study was about.</p>
+    <div class="card">
+      <h2 style="font-size:1rem;margin:0 0 10px">Your participant code</h2>
+      <p class="code" id="done-code" style="margin:0 0 10px">—</p>
+      <p class="muted" style="margin:0">It is written on the sheet you are given. Keep it if you might want your data deleted later.</p>
+    </div>
+
+    <details class="fac">
+      <summary>Facilitator</summary>
+      <div class="facbody">
+        <p style="margin-top:0">Hand over the debriefing sheet, write the code on it, explain the unannounced memory test and why it could not be mentioned beforehand, then show the prize-draw QR code.</p>
+        <div class="card">
+          <h2 style="font-size:1rem;margin-bottom:12px">Summary <span class="pill" id="sum-cond"></span></h2>
+          <table id="sum"></table>
+        </div>
+        <div class="card" id="save-card">
+          <h2 style="font-size:1rem;margin:0 0 6px">Saving <span class="pill" id="save-state">…</span></h2>
+          <p class="muted" id="save-note" style="margin:0">Saving this session on this phone.</p>
+        </div>
+        <div class="card">
+          <h2 style="font-size:1rem;margin:0 0 4px">This session's data</h2>
+          <textarea id="csv" readonly aria-label="Session data"></textarea>
+          <button class="btn-ghost" id="copy" style="margin-top:12px">Copy data</button>
+        </div>
+      </div>
+    </details>
+
+    <button class="btn" id="restart">New participant</button>
+  </section>
+</div>
+
+<!-- Classic scripts, loaded in order; they share one global scope.
+     stimuli and questionnaires hold the study content, everything else
+     is behaviour. See README.md at the top of the repository. -->
+<script src="js/util.js"></script>
+<script src="js/stimuli.js"></script>
+<script src="js/questionnaires.js"></script>
+<script src="js/render.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/export.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

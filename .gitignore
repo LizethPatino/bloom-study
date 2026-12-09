@@ -1,0 +1,10 @@
+# Real participant data is never committed (see data/README.md).
+data/real/
+*.xlsx
+
+# Python
+__pycache__/
+.venv/
+
+# System
+.DS_Store
