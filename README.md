@@ -1,4 +1,4 @@
-# Bloom — replication of "Design frictions on social media"
+# Bloom: replication of "Design frictions on social media"
 
 Ruiz, N., Molina León, G. & Heuer, H. (2024). Design frictions on social media:
 Balancing reduced mindless scrolling and user satisfaction. Mensch und Computer
