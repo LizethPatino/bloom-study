@@ -1,3 +1,4 @@
 # Python packages for the analysis (tested with Python 3.13).
 scipy==1.18.1
 numpy==2.5.3
+matplotlib==3.11.2

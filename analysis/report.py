@@ -3,6 +3,7 @@ prints is computed in measures.py or group_comparison.py.
 """
 import collections
 
+from descriptives import mean_ci95, normality
 from group_comparison import compare_groups
 
 # Values reported by Ruiz, Molina León & Heuer (2024), for comparison.
@@ -71,6 +72,24 @@ def print_time(rows):
             print(f"  {c:9} mean {sum(v)/len(v)/60:4.1f} min   "
                   f"(original {PAPER[c]['mins']} min)")
     print_comparison("exposure", rows, "secs")
+
+
+def print_descriptives(rows):
+    """95% CI of each group's mean, compared with the paper, and normality."""
+    print("\n--- 95% confidence intervals and normality ---")
+    measures = [("d'", "d", 1, "d"), ("minutes in feed", "secs", 60, "mins")]
+    for name, key, scale, paper_key in measures:
+        print(f"  {name}")
+        for c in CONDITIONS:
+            v = [x / scale for x in by_condition(rows, key, c)]
+            if len(v) < 3:
+                continue
+            mean, low, high = mean_ci95(v)
+            paper = PAPER[c][paper_key]
+            where = "inside" if low <= paper <= high else "OUTSIDE"
+            w, p = normality(v)
+            print(f"    {c:9} mean {mean:5.2f}  95% CI [{low:5.2f}, {high:5.2f}]  "
+                  f"original {paper} is {where}   Shapiro-Wilk W = {w:.2f}, p = {p:.3f}")
 
 
 def print_difficulty(rows):

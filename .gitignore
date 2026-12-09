@@ -8,3 +8,6 @@ __pycache__/
 
 # System
 .DS_Store
+
+# Output of the analysis (built from real data)
+results/
