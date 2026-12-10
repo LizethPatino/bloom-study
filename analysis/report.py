@@ -40,9 +40,8 @@ def print_participants(rows, problems):
             print("  " + p)
 
 
-def print_comparison(name, rows, key):
-    result = compare_groups(by_condition(rows, key, "reaction"),
-                            by_condition(rows, key, "scroll"))
+def print_comparison(name, reaction, scroll):
+    result = compare_groups(reaction, scroll)
     if result is None:
         print(f"  {name}: not enough participants yet")
         return
@@ -59,8 +58,9 @@ def print_memory(rows):
         v = by_condition(rows, "d", c)
         if v:
             print(f"  {c:9} n={len(v):<3} mean d' {sum(v)/len(v):5.2f}   "
-                  f"range {min(v):.2f} to {max(v):.2f}   (original {PAPER[c]['d']})")
-    print_comparison("d'", rows, "d")
+                  f"range {min(v):.2f} to {max(v):.2f}   (original {PAPER[c]['d']:.2f})")
+    print_comparison("d'", by_condition(rows, "d", "reaction"),
+                     by_condition(rows, "d", "scroll"))
 
 
 def print_time(rows):
@@ -70,7 +70,8 @@ def print_time(rows):
         if v:
             print(f"  {c:9} mean {sum(v)/len(v)/60:4.1f} min   "
                   f"(original {PAPER[c]['mins']} min)")
-    print_comparison("exposure", rows, "secs")
+    minutes = {c: [s / 60 for s in by_condition(rows, "secs", c)] for c in CONDITIONS}
+    print_comparison("time", minutes["reaction"], minutes["scroll"])
 
 
 def print_descriptives(rows):
@@ -88,7 +89,7 @@ def print_descriptives(rows):
             where = "inside" if low <= paper <= high else "OUTSIDE"
             w, p = normality(v)
             print(f"    {c:9} mean {mean:5.2f}  95% CI [{low:5.2f}, {high:5.2f}]  "
-                  f"original {paper} is {where}   Shapiro-Wilk W = {w:.2f}, p = {p:.3f}")
+                  f"original {paper:.2f} is {where}   Shapiro-Wilk W = {w:.2f}, p = {p:.3f}")
 
 
 def print_difficulty(rows):

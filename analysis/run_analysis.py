@@ -50,7 +50,7 @@ def main(path, out_dir):
              "Time in the feed (minutes)", os.path.join(out_dir, "boxplot_time.png"))
     false_alarm_bars([x["fa"] for x in rows],
                      os.path.join(out_dir, "false_alarms.png"))
-    print(f"Figures saved in {out_dir}/")
+    print(f"Figures saved in {out_dir}/", file=sys.stderr)
 
 
 if __name__ == "__main__":
