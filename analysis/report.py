@@ -2,6 +2,7 @@
 prints is computed in measures.py or group_comparison.py.
 """
 import collections
+import unicodedata
 
 from descriptives import mean_ci95, normality
 from group_comparison import compare_groups
@@ -116,6 +117,18 @@ def print_questionnaire(tables):
         print(f"  {label:34}{mean(groups['reaction']):>10}{mean(groups['scroll']):>9}")
 
 
+# Countries were typed freely, so the same country can appear in several
+# spellings. These are merged for counting only; the raw data is unchanged.
+COUNTRY_ALIASES = {"usa": "United States", "us": "United States", "uk": "United Kingdom"}
+
+
+def country_name(raw):
+    """Same country, same name: drop accents, fix capitals, merge aliases."""
+    plain = unicodedata.normalize("NFKD", raw.strip())
+    plain = "".join(ch for ch in plain if not unicodedata.combining(ch))
+    return COUNTRY_ALIASES.get(plain.lower(), plain.title())
+
+
 def print_sample(tables):
     demo = tables.get("demographics.csv", [])
     print("\n--- sample ---")
@@ -123,7 +136,7 @@ def print_sample(tables):
     if ages:
         print(f"  age {min(ages)}-{max(ages)}, mean {sum(ages)/len(ages):.1f}")
     print("  gender:", dict(collections.Counter(d["gender"] or "not said" for d in demo)))
-    print("  grew up in:", dict(collections.Counter(d["country_grew_up"] or "not said" for d in demo)))
+    print("  grew up in:", dict(collections.Counter(country_name(d["country_grew_up"]) or "not said" for d in demo)))
 
 
 def print_comments(tables):
